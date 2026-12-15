@@ -6,6 +6,7 @@ import {
   type GroupeNomenclature,
   type SolutionSecurite,
 } from '@/data/securite';
+import { DenominationForsterPro, PrixRef, denominationDe, refsDe, useRemise } from '@/components/Prix';
 
 const badgeProtection = 'border-fo-blue bg-fo-blue text-white';
 
@@ -60,7 +61,12 @@ export function CarteSecurite({
         {serrures.map((x, i) => (
           <div key={i} className="flex justify-between gap-2">
             <span className="text-fo-ink/80">{x.designation}</span>
-            <span className="font-mono text-fo-blue2">{x.ref}</span>
+            <span className="text-right">
+              <span className="block font-mono text-fo-blue2">{x.ref}</span>
+              {refsDe(x.ref).map((r) => (
+                <PrixRef key={r} code={r} />
+              ))}
+            </span>
           </div>
         ))}
       </div>
@@ -258,6 +264,7 @@ function Colonne({ titre, groupes }: { titre: string; groupes: GroupeNomenclatur
 }
 
 function Groupe({ groupe }: { groupe: GroupeNomenclature }) {
+  const remise = useRemise();
   return (
     <div>
       <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-fo-blue2">{groupe.titre}</div>
@@ -267,12 +274,21 @@ function Groupe({ groupe }: { groupe: GroupeNomenclature }) {
             <th className="py-1 font-medium">Désignation</th>
             <th className="py-1 font-medium">Réf.</th>
             <th className="py-1 text-right font-medium">Qté</th>
+            <th className="py-1 pl-2 text-right font-medium">{remise > 0 ? 'Brut → net' : 'Prix brut'}</th>
           </tr>
         </thead>
         <tbody>
           {groupe.lignes.map((x, i) => (
             <tr key={i} className="border-t border-fo-grey align-top">
-              <td className="py-1.5 pr-2 text-fo-ink">{x.designation}</td>
+              <td className="py-1.5 pr-2 text-fo-ink">
+                {x.designation}
+                {refsDe(x.ref)
+                  .map(denominationDe)
+                  .filter((d) => d !== undefined)
+                  .map((d) => (
+                    <DenominationForsterPro key={d.code} denomination={d} />
+                  ))}
+              </td>
               <td
                 className={`py-1.5 pr-2 font-mono text-xs ${
                   x.ref === A_FABRIQUER ? 'italic text-orange-700' : 'text-fo-blue2'
@@ -281,6 +297,17 @@ function Groupe({ groupe }: { groupe: GroupeNomenclature }) {
                 {x.ref}
               </td>
               <td className="py-1.5 text-right font-mono text-xs text-fo-ink/80">{x.qte || '—'}</td>
+              <td className="py-1.5 pl-2 text-right">
+                {refsDe(x.ref).length === 0 ? (
+                  <span className="text-xs text-fo-ink/40">—</span>
+                ) : (
+                  <div className="flex flex-col items-end gap-0.5">
+                    {refsDe(x.ref).map((r, j, tous) => (
+                      <PrixRef key={r} code={r} avecRef={tous.length > 1} />
+                    ))}
+                  </div>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

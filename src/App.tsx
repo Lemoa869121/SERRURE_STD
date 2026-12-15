@@ -3,6 +3,7 @@ import { Lock, KeyRound, ShieldCheck, Layers, Zap, DoorOpen, RotateCcw, Search, 
 import { lockData, filterFields, getUniqueValues, type LockEntry } from '@/data/locks';
 import { solutionsSecurite, texteRecherche, type SolutionSecurite } from '@/data/securite';
 import { CarteSecurite, FicheSecuriteModal } from '@/components/FicheSecurite';
+import { ChampRemise, PrixListe, RemiseProvider, useRemiseState } from '@/components/Prix';
 
 type Filters = Partial<Record<keyof LockEntry, string[]>>;
 
@@ -63,6 +64,7 @@ function App() {
   const [filters, setFilters] = useState<Filters>({});
   const [search, setSearch] = useState('');
   const [ficheOuverte, setFicheOuverte] = useState<SolutionSecurite | null>(null);
+  const [remise, setRemise] = useRemiseState();
 
   const toggleFilter = (field: keyof LockEntry, value: string) => {
     setFilters((prev) => {
@@ -129,6 +131,7 @@ function App() {
   const activeFilterCount = Object.values(filters).reduce((acc, arr) => acc + (arr?.length ?? 0), 0);
 
   return (
+    <RemiseProvider remise={remise}>
     <div className="min-h-screen bg-white text-fo-ink">
       {/* En-tête */}
       <header className="sticky top-0 z-40 bg-fo-blue">
@@ -141,6 +144,7 @@ function App() {
               </span>
             </div>
             <div className="flex items-center gap-2 text-xs">
+              <ChampRemise remise={remise} onChange={setRemise} />
               <span className="hidden rounded-full border border-white/30 px-3 py-1 text-fo-grey sm:inline">
                 {totalProduits} produits
               </span>
@@ -386,6 +390,7 @@ function App() {
         </div>
       </footer>
     </div>
+    </RemiseProvider>
   );
 }
 
@@ -408,10 +413,13 @@ function RefRow({
   value: string;
 }) {
   return (
-    <div className="flex items-start gap-1.5 text-xs">
-      <span className="mt-0.5 text-fo-blue2">{icon}</span>
-      <span className="shrink-0 text-fo-ink/60">{label} :</span>
-      <span className="break-all font-medium text-fo-blue2">{value}</span>
+    <div className="text-xs">
+      <div className="flex items-start gap-1.5">
+        <span className="mt-0.5 text-fo-blue2">{icon}</span>
+        <span className="shrink-0 text-fo-ink/60">{label} :</span>
+        <span className="break-all font-medium text-fo-blue2">{value}</span>
+      </div>
+      <PrixListe texte={value} />
     </div>
   );
 }
